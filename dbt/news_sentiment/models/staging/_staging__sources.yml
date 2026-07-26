@@ -1,0 +1,21 @@
+sources:
+  - name: raw
+    description: "Raw articles and sentiment data from BigQuery warehouse"
+    database: news-sentiment-analysis-499303
+    schema: news_sentiment_raw
+
+    tables:
+    - name: articles
+      identifier: raw_articles
+      description: "One articles per row"
+      freshness: 
+        warn_after: {count: 48, period: hour}
+      loaded_at_field: ingested_at
+    - name: articles_sentiment
+      identifier: raw_articles_sentiment
+      description: "Articles that have been scored using Hugging Face"
+      freshness:
+        warn_after: {count: 48, period: hour}
+      loaded_at_field: scored_at
+
+      
