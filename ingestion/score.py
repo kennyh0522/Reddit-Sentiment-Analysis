@@ -43,11 +43,17 @@ def score_articles(project_name : str, dataset_name : str):
         print(f"Encountered errors while inserting rows: {errors}")
         
 def calculate_compound(scored : list[dict[str, int]]):
-    compound = 0
+    sentiments = {"positive" : 0,
+                "neutral": 0,
+                "negative": 0}
+    
     for score in scored:
-        compound += score["score"]
-        
-    return compound
+        score_sentiment = score["label"]
+        if score_sentiment in sentiments:
+            sentiments[score_sentiment] += score["score"]
+            
+    raw = sentiments["positive"] - sentiments["negative"]
+    return raw * (1 - sentiments["neutral"])
 
 def get_sentiment(scored : list[dict[str, int]]):
     sentiments = {"positive" : 0,
