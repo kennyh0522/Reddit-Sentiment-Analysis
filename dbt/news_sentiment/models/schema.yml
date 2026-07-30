@@ -1,0 +1,28 @@
+models:
+  - name: stg_articles
+    columns:
+      - name: url
+        tests: [unique, not_null]
+      - name: published_at
+        tests: [not_null]
+  - name: stg_sentiment
+    columns:
+      - name: compound_score
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -4
+              max_value: 4
+      - name: sentiment_label
+        tests:
+          - accepted_values:
+              values: ['positive', 'negative', 'neutral']
+  - name: fct_articles
+    columns:
+      - name: url
+        tests: [unique, not_null]
+      - name: source_name
+        tests:
+          - relationships:
+              to: ref('dim_sources')
+              field: source_name
+          
