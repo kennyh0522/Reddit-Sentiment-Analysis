@@ -6,9 +6,8 @@ from dotenv import load_dotenv
 
 def fetch_articles():
     load_dotenv()
-    YESTERDAY = date.today() - timedelta(days = 1)
     NEWS_API_KEY = os.getenv("NEWS_API_KEY")
-    
+    YESTERDAY = date.today() - timedelta(days = 1)   
     url = 'https://newsapi.org/v2/everything?'
     params = {
         'q': 'AI OR "Computer Science" OR "Machine Learning"',
