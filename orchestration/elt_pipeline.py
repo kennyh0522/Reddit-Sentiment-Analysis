@@ -25,18 +25,18 @@ def score_sentiment():
     
 @task
 def run_dbt_models():
-    result = subprocess.run(["dbt", "run", "--dir", "../dbt/news_sentiment"])
+    result = subprocess.run(["dbt", "run", "--project-dir", "../dbt/news_sentiment"])
     if result.returncode != 0:
         print(f"dbt run error: {result.stderr}")
     
 @task
 def run_dbt_test():
-    result = subprocess.run(["dbt", "test", "--dir", "../dbt/news_sentiment"])
+    result = subprocess.run(["dbt", "test", "--project-dir", "../dbt/news_sentiment"])
     if result.returncode != 0:
         print(f"dbt test error: {result.stderr}")
 
-@flow(name = "news_sentiment_pipeline")
-def main():
+@flow()
+def pipeline():
     articles = extract_articles()
     load_to_bq(articles["articles"])
     score_sentiment()
@@ -44,4 +44,16 @@ def main():
     run_dbt_test()
     
 if __name__ == "__main__":
-    main()
+    pipeline.from_source(
+        source = "https://github.com/kennyh0522/News-Sentiment-Analysis.git",
+        entrypoint = "orchestration/elt_pipeline.py:pipeline" 
+    ).deploy(
+        name = "news_sentiment_pipeline",
+        work_pool_name = "serverless-pool",
+        cron = "0 7 * * *", # runs at 7:00am
+        job_variables={
+            "pip_packages": ["google-cloud-bigquery", "prefect-gcp"]
+        },
+        image = "prefecthq/prefect-client:3-latest"
+ 
+    )
